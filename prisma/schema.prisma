@@ -1,0 +1,187 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Repository {
+  id         String   @id @default(cuid())
+  provider   String
+  externalId String?
+  owner      String
+  name       String
+  fullName   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  pullRequests   PullRequest[]
+  evaluationRuns EvaluationRun[]
+
+  @@unique([provider, fullName])
+}
+
+model PullRequest {
+  id                  String   @id @default(cuid())
+  repositoryId        String
+  externalNumber      Int
+  title               String
+  description         String?
+  state               String
+  htmlUrl             String
+  diffUrl             String
+  baseRef             String
+  baseSha             String
+  headRef             String
+  headSha             String
+  changedFilesCount   Int
+  changedFilesJson    Json
+  latestReviewStatus  String?
+  latestPublishStatus String?
+  latestReviewError   String?
+  latestPublishError  String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  repository        Repository        @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  webhookDeliveries WebhookDelivery[]
+  reviews           Review[]
+
+  @@unique([repositoryId, externalNumber])
+}
+
+model WebhookDelivery {
+  id               String   @id @default(cuid())
+  provider         String
+  deliveryId       String
+  eventType        String
+  action           String?
+  payloadJson      Json
+  signatureValid   Boolean
+  processingStatus String
+  processingError  String?
+  repositoryId     String?
+  pullRequestId    String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  pullRequest PullRequest? @relation(fields: [pullRequestId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, deliveryId])
+}
+
+model Review {
+  id              String   @id @default(cuid())
+  pullRequestId   String
+  provider        String
+  status          String
+  summary         String?
+  rawResponseJson Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  pullRequest PullRequest     @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
+  findings    ReviewFinding[]
+  comments    ReviewComment[]
+}
+
+model ReviewFinding {
+  id          String   @id @default(cuid())
+  reviewId    String
+  type        String
+  severity    String
+  confidence  Float
+  file        String
+  line        Int?
+  title       String
+  explanation String
+  suggestion  String
+  createdAt   DateTime @default(now())
+
+  review   Review                  @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  feedback ReviewFindingFeedback[]
+
+  embedding FindingEmbedding?
+}
+
+model ReviewComment {
+  id         String   @id @default(cuid())
+  reviewId   String
+  provider   String
+  externalId String?
+  status     String
+  body       String
+  dedupeHash String
+  dryRun     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@index([reviewId, createdAt])
+}
+
+model ReviewFindingFeedback {
+  id        String   @id @default(cuid())
+  findingId String
+  verdict   String
+  reason    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  finding ReviewFinding @relation(fields: [findingId], references: [id], onDelete: Cascade)
+
+  @@index([findingId, createdAt])
+}
+
+model EvaluationRun {
+  id                String   @id @default(cuid())
+  repositoryId      String
+  pullRequestId     String?
+  repoFullName      String
+  pullRequestNumber Int
+  createdAt         DateTime @default(now())
+
+  repository Repository             @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  variants   EvaluationVariantRun[]
+
+  @@index([repositoryId, createdAt])
+}
+
+model EvaluationVariantRun {
+  id                      String   @id @default(cuid())
+  evaluationRunId         String
+  variant                 String
+  summary                 String
+  findingsCount           Int
+  suppressedFindingsCount Int
+  wouldPublishComment     Boolean
+  historicalAccepted      Int
+  historicalRejected      Int
+  historicalPartial       Int
+  createdAt               DateTime @default(now())
+
+  evaluationRun EvaluationRun @relation(fields: [evaluationRunId], references: [id], onDelete: Cascade)
+
+  @@index([evaluationRunId])
+  @@index([variant, createdAt])
+}
+
+model FindingEmbedding {
+  id                 String                @id
+  findingId          String                @unique
+  reviewId           String
+  repositoryFullName String
+  owner              String
+  repo               String
+  pullRequestNumber  Int
+  verdict            String
+  sourceText         String
+  embedding          Unsupported("vector")
+  createdAt          DateTime              @default(now())
+
+  finding ReviewFinding @relation(fields: [findingId], references: [id], onDelete: Cascade)
+
+  @@index([owner, repo])
+}
