@@ -1,54 +1,54 @@
 # 🤖 AI Code Reviewer
 
-Backend que funciona como un **revisor inteligente de Pull Requests**.
+Backend that works as an **intelligent Pull Request reviewer**.
 
-Analiza cambios en GitHub automáticamente, construye contexto del PR, usa **LLMs + AST + memoria histórica del repositorio** para generar observaciones útiles y reducir ruido.  
-Además, incorpora **feedback humano, métricas, retrieval híbrido y reglas de supresión** para evitar comentarios repetitivos o de poco valor.
+It automatically analyzes changes on GitHub, builds PR context, and uses **LLMs + AST + historical repository memory** to generate useful observations and reduce noise.  
+It also incorporates **human feedback, metrics, hybrid retrieval, and suppression rules** to avoid repetitive or low-value comments.
 
-En pocas palabras: este proyecto busca que el code review sea **más rápido, más consistente y menos dependiente de revisión manual desde cero**.
-
----
-
-## 🚀 Qué hace
-
-El flujo principal del sistema ya cubre esto:
-
-- recibe webhooks de Pull Requests desde GitHub
-- descarga metadata, diff y archivos modificados
-- analiza archivos **TypeScript / JavaScript** con AST
-- construye contexto técnico del PR
-- ejecuta revisión inteligente con **OpenAI**
-- genera hallazgos estructurados por tipo, severidad y confianza
-- guarda resultados en **PostgreSQL**
-- publica comentarios automáticos en el PR
-- registra **feedback humano** sobre cada hallazgo
-- calcula métricas de calidad del reviewer
-- usa **retrieval heurístico + vectorial con pgvector**
-- aplica **suppression rules** para evitar repetir hallazgos de bajo valor
-- compara variantes del reviewer para evaluar cuál mete menos ruido
+In short: this project aims to make code review **faster, more consistent, and less dependent on starting manual reviews from scratch**.
 
 ---
 
-## ✨ Diferencial técnico
+## 🚀 What it does
 
-- mezcla **LLM + análisis determinista**
-- usa **AST** para enriquecer contexto, no solo diff plano
-- incorpora **feedback humano real**
-- tiene **memoria histórica por repositorio**
-- usa **embeddings + pgvector** para retrieval semántico
-- aplica **post-filtrado determinista** antes de publicar comentarios
-- permite evaluar variantes como:
+The system's main flow already covers the following:
+
+- receives Pull Request webhooks from GitHub
+- downloads metadata, diff, and modified files
+- analyzes **TypeScript / JavaScript** files using AST
+- builds technical context for the PR
+- runs intelligent reviews with **OpenAI**
+- generates structured findings by type, severity, and confidence
+- stores results in **PostgreSQL**
+- publishes automatic comments on the PR
+- records **human feedback** for each finding
+- calculates reviewer quality metrics
+- uses **heuristic + vector retrieval with pgvector**
+- applies **suppression rules** to avoid repeating low-value findings
+- compares reviewer variants to evaluate which one introduces less noise
+
+---
+
+## ✨ Technical differentiators
+
+- combines **LLM + deterministic analysis**
+- uses **AST** to enrich context, not just a plain diff
+- incorporates **real human feedback**
+- has **historical memory per repository**
+- uses **embeddings + pgvector** for semantic retrieval
+- applies **deterministic post-filtering** before publishing comments
+- allows evaluating variants such as:
   - baseline
   - heuristic
   - hybrid
   - hybrid with suppression
 
-No es un simple lint con esteroides.  
-Es una base seria para un **“senior engineer virtual”** orientado a code review.
+It is not just linting on steroids.  
+It is a serious foundation for a **“virtual senior engineer”** focused on code review.
 
 ---
 
-## 🛠️ Tecnologías
+## 🛠️ Technologies
 
 - **Node.js**
 - **TypeScript**
@@ -63,24 +63,24 @@ Es una base seria para un **“senior engineer virtual”** orientado a code rev
 
 ---
 
-## 📦 Cómo instalarlo
+## 📦 How to install it
 
-### 1. Clonar el repositorio
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/AwZatarra/ai-code-reviewer.git
 cd ai-code-reviewer
 ```
 
-### 2. Instalar dependencias
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 3. Configurar variables de entorno
+### 3. Configure environment variables
 
-Crea tu archivo `.env` con valores como estos:
+Create your `.env` file with values like these:
 
 ```env
 PORT=3001
@@ -114,30 +114,30 @@ VECTOR_RETRIEVAL_LIMIT=5
 
 ---
 
-## ▶️ Cómo arrancarlo
+## ▶️ How to run it
 
-### 1. Levantar PostgreSQL
+### 1. Start PostgreSQL
 
-Si estás usando Docker:
+If you are using Docker:
 
 ```bash
 docker compose up -d
 ```
 
-### 2. Sincronizar esquema base
+### 2. Synchronize the base schema
 
 ```bash
 npm run prisma:generate
 npm run prisma:push
 ```
 
-### 3. Levantar la API
+### 3. Start the API
 
 ```bash
 npm run dev
 ```
 
-La API queda disponible en:
+The API will be available at:
 
 ```text
 http://localhost:3001
@@ -145,7 +145,7 @@ http://localhost:3001
 
 ---
 
-## ✅ Cómo probarlo rápido
+## ✅ How to test it quickly
 
 ### 1. Health check
 
@@ -153,25 +153,25 @@ http://localhost:3001
 curl http://localhost:3001/api/health
 ```
 
-### 2. Enviar webhook de PR
+### 2. Send a PR webhook
 
 ```bash
 POST /api/webhooks/github
 ```
 
-### 3. Consultar review de un PR
+### 3. Retrieve a PR review
 
 ```bash
 GET /api/reviews/:owner/:repo/:pullNumber
 ```
 
-### 4. Ejecutar review manual
+### 4. Run a manual review
 
 ```bash
 POST /api/reviews/:owner/:repo/:pullNumber/run
 ```
 
-### 5. Ver feedback y métricas
+### 5. View feedback and metrics
 
 ```bash
 GET /api/reviews/:owner/:repo/:pullNumber/feedback
@@ -182,46 +182,46 @@ GET /api/evaluation/metrics
 
 ---
 
-## 📌 Estado actual
+## 📌 Current status
 
-Implementado y validado en el proyecto:
+Implemented and validated in the project:
 
-- webhook ingestion GitHub
+- GitHub webhook ingestion
 - PR snapshot + diff processing
-- AST parsing para TS/JS
-- review con LLM
-- persistencia de reviews y findings
-- publish automático de comentarios
-- feedback humano por finding
-- métricas operativas
-- retrieval heurístico
-- retrieval vectorial con **pgvector**
-- ranking híbrido
+- AST parsing for TS/JS
+- LLM-based review
+- persistence of reviews and findings
+- automatic comment publishing
+- human feedback per finding
+- operational metrics
+- heuristic retrieval
+- vector retrieval with **pgvector**
+- hybrid ranking
 - suppression rules
-- post-filter determinista
-- evaluación comparativa entre variantes
+- deterministic post-filter
+- comparative evaluation between variants
 
 ---
 
-## 💡 Valor del proyecto
+## 💡 Project value
 
-AI Code Reviewer demuestra experiencia real en:
+AI Code Reviewer demonstrates real experience in:
 
 - backend engineering
-- integración con GitHub
-- LLM workflows aplicados a código
-- retrieval híbrido
-- sistemas con feedback humano
-- reducción de ruido en automatizaciones
-- evaluación de calidad de un reviewer automático
-- diseño de pipelines técnicos end-to-end
+- GitHub integration
+- LLM workflows applied to code
+- hybrid retrieval
+- systems with human feedback
+- noise reduction in automation
+- quality evaluation of an automated reviewer
+- end-to-end technical pipeline design
 
-No es solo “IA comentando código”.  
-Es un backend pensado para convertir el code review en un proceso **más útil, más medible y más escalable**.
+It is not just “AI commenting on code.”  
+It is a backend designed to turn code review into a **more useful, more measurable, and more scalable** process.
 
 ---
 
-## 👨‍💻 Autor
+## 👨‍💻 Author
 
 **Pool Rivera Molina**
 
@@ -230,23 +230,23 @@ Es un backend pensado para convertir el code review en un proceso **más útil, 
 
 ---
 
-## ⚡ Quickstart ultra corto
+## ⚡ Ultra-short quickstart
 
 ```bash
-# 1. instalar dependencias
+# 1. install dependencies
 npm install
 
-# 2. levantar postgres
-# (por ejemplo con docker compose)
+# 2. start postgres
+# (for example with docker compose)
 docker compose up -d
 
-# 3. sincronizar esquema
+# 3. synchronize schema
 npm run prisma:generate
 npm run prisma:push
 
-# 4. levantar backend
+# 4. start backend
 npm run dev
 
-# 5. probar health
+# 5. test health
 curl http://localhost:3001/api/health
 ```
